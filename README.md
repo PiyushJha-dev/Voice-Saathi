@@ -141,4 +141,4 @@ npm run build     # type check and production build
 | "Needs the internet" message | Check the connection, or type the command |
 | No sound | Check the speaker button in the header and the device volume |
 
-See also [DEMO_SCRIPT.md](DEMO_SCRIPT.md) and [PITCH_DECK.md](PITCH_DECK.md).
+See also [DEMO_SCRIPT.md](DEMO_SCRIPT.md) and [PITCH_DECK.md](https://github.com/PiyushJha-dev/Voice-Saathi/blob/main/Voice_Saathi_Pitch_Deck.pdf).
