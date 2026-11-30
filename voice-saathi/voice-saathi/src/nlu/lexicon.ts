@@ -1,0 +1,112 @@
+// Maps the many spellings a speech engine may return (Devanagari, Roman Hindi, English,
+// common mis-hearings) onto one "canonical" word. To add a regional language, add its
+// spellings to the lists below and add a language pack in src/i18n.
+import { normalizeWord } from "./normalize";
+
+const VARIANTS: Record<string, string> = {
+  // Calling
+  call: "calls calling kall caal dial ring कॉल काल कोल",
+  phone: "fone fon phon फोन",
+  video: "vedio vidio viedo वीडियो विडियो वीडिओ",
+  videocall: "videocalling वीडियोकॉल",
+  baat: "baath बात",
+  // Bills
+  bill: "bil bills बिल",
+  bijli: "bijlee bizli bijali बिजली",
+  electricity: "electric electrisity इलेक्ट्रिसिटी इलेक्ट्रिक",
+  light: "lite लाइट",
+  pay: "payment paid पे पेमेंट",
+  bharo: "bhar bhardo bharna bharni bhardena bhariye jama chukao chuka bhugtan भरो भर भरना भरनी भरें भरिए जमा चुकाओ चुका भुगतान",
+  check: "chek चेक जांच",
+  kitna: "kitne kitni amount कितना कितने कितनी",
+  paani: "pani water पानी",
+  gas: "गैस",
+  mobile: "recharge मोबाइल रिचार्ज",
+  // Messaging
+  message: "msg messages massage mesej messege sandesh मैसेज मेसेज संदेश सन्देश",
+  sms: "एसएमएस",
+  whatsapp: "watsapp whatsap watsap whatsup vatsap व्हाट्सएप व्हाट्सऐप वॉट्सऐप वाट्सएप वाट्सऐप व्हाट्सअप व्हाट्सप्प",
+  bhejo: "bhej bhejdo bhejna bhejni bhejdena bhejiye bhejen send भेजो भेज भेजें भेजिए भेजिये भेजना भेजनी",
+  bolo: "bol bolna boliye bolde kaho kehna kahna tell बोलो बोल बोलना बोलिए कहो कहना",
+  likho: "likh likhna likhiye write लिखो लिख लिखना",
+  // Verbs and helpers
+  lagao: "laga lagaao lagado lagana lagani lagaiye lagaye milao milado mila लगाओ लगा लगाना लगानी लगाइए लगाइये मिलाओ मिला",
+  karo: "kar kardo karna karni karen karein kariye kijiye karwao karao करो कर करें करना करनी करिए करिये कीजिए कीजिये कराओ",
+  dikhao: "dikha dikhado dikhaiye dikhana show dekhna dekho दिखाओ दिखा दिखाइए दिखाना देखो देखना",
+  batao: "bata batado bataiye batana बताओ बता बताइए बताना",
+  kholo: "khol kholiye open खोलो खोल खोलिए",
+  contacts: "contact sampark कांटेक्ट कॉन्टैक्ट कॉन्टैक्ट्स कॉन्टेक्ट संपर्क सम्पर्क",
+  madad: "help sahayata मदद हेल्प सहायता",
+  home: "होम",
+  wapas: "back vapas वापस",
+  // Reminders and time
+  reminder: "remainder reminders remind alarm रिमाइंडर अलार्म",
+  yaad: "याद",
+  dilao: "dila dilana dilaana dilaiye dilado दिलाओ दिला दिलाना दिलाइए दिलाएं",
+  baje: "bajey bje bajkar oclock बजे बजकर",
+  subah: "subha suba morning savere sawere सुबह सवेरे",
+  dopahar: "dopaher afternoon noon दोपहर",
+  shaam: "sham saam evening शाम",
+  raat: "night tonight रात",
+  kal: "tomorrow कल",
+  aaj: "today आज",
+  parso: "parson परसों परसो",
+  saade: "sade sadhe साढ़े",
+  sava: "sawa सवा",
+  paune: "pauna पौने",
+  minute: "minutes mins min मिनट",
+  ghanta: "ghante hour hours घंटा घंटे",
+  baad: "later after बाद",
+  // Yes and no
+  haan: "han haa haanji hanji haji ha yes yeah yep हां हा हांजी यस",
+  ji: "जी",
+  ok: "okay okey oke ओके",
+  theek: "thik theekh teek ठीक",
+  sahi: "correct सही",
+  bilkul: "बिल्कुल बिलकुल",
+  confirm: "pakka कन्फर्म कंफर्म पक्का",
+  nahi: "nahin nai nahee नहीं नही",
+  mat: "मत",
+  na: "ना",
+  cancel: "cancle kancel radd कैंसिल कैंसल रद्द",
+  ruko: "ruk rukiye wait रुको रुकिए रुक",
+  band: "bandh बंद बन्द",
+  rehne: "rahne रहने",
+  galat: "wrong गलत",
+  badlo: "badal badlna change edit बदलो बदल बदलना",
+  khatam: "khatm end disconnect खत्म",
+  kaato: "kaat काटो काट",
+  rakho: "rakh rakhdo bye रखो रख",
+  // Small words
+  ko: "को",
+  ki: "कि",
+  kii: "की",
+  se: "से",
+  ka: "का",
+  ke: "के",
+  hai: "है",
+  hoon: "hu hun हूं",
+  mera: "meri mere my मेरा मेरी मेरे",
+  mujhe: "mujhko मुझे मुझको",
+  aur: "and और",
+  do: "दो",
+  de: "दे",
+  dijiye: "dijie दीजिए दीजिये",
+  liye: "लिए लिये",
+};
+
+export const LEXICON: ReadonlyMap<string, string> = new Map(
+  Object.entries(VARIANTS).flatMap(([canonical, list]) =>
+    [canonical, ...list.split(" ")].map((v) => [normalizeWord(v), canonical] as [string, string]),
+  ),
+);
+
+/** Two spoken words that should be read as one. */
+export const JOINED: Record<string, string> = {
+  "whats app": "whatsapp",
+  "watts app": "whatsapp",
+  "what app": "whatsapp",
+  "व्हाट्स एप": "whatsapp",
+  "व्हाट्स ऐप": "whatsapp",
+  "वाट्स एप": "whatsapp",
+};

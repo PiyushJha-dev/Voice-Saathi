@@ -1,0 +1,12 @@
+services:
+  voice-saathi:
+    build: .
+    image: voice-saathi:latest
+    ports:
+      - "3000:3000"
+    environment:
+      # All optional. Empty values keep the AI helper off, and no .env file is needed.
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
+    restart: unless-stopped
